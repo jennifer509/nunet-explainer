@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OpenClaw × NuNet — Ensemble YAML Explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0e14;
+    --surface: #111720;
+    --surface2: #161d28;
+    --border: #1e2c3d;
+    --purple: #7f77dd;
+    --purple-light: #afa9ec;
+    --purple-dim: #2a2550;
+    --teal: #1d9e75;
+    --teal-light: #5dcaa5;
+    --teal-dim: #0a3326;
+    --amber: #ef9f27;
+    --amber-dim: #3a2800;
+    --blue: #378add;
+    --blue-dim: #0c2040;
+    --gray: #888780;
+    --text: #e8e6de;
+    --text-muted: #6e7a8a;
+    --text-dim: #3a4558;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,14,20,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    height: 56px;
+  }
+  .nav-logo {
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    margin-right: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-logo-dot {
+    width: 8px; height: 8px;
+    background: var(--teal);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+  .nav-links {
+    display: flex;
+    gap: 0;
+    list-style: none;
+  }
+  .nav-links a {
+    display: block;
+    padding: 0 1rem;
+    height: 56px;
+    line-height: 56px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); border-color: var(--teal); }
+
+  /* HERO */
+  .hero {
+    padding: 80px 2rem 60px;
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--teal-dim);
+    border: 1px solid var(--teal);
+    color: var(--teal-light);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    padding: 5px 14px;
+    border-radius: 100px;
+    margin-bottom: 28px;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+  .hero h1 span { color: var(--teal-light); }
+  .hero-sub {
+    font-size: 16px;
+    color: var(--text-muted);
+    max-width: 580px;
+    margin: 0 auto 40px;
+    line-height: 1.7;
+  }
+
+  /* STACK BADGES */
+  .stack-badges {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 60px;
+  }
+  .badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid;
+  }
+  .badge-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .badge.purple { background: var(--purple-dim); border-color: var(--purple); color: var(--purple-light); }
+  .badge.purple .badge-dot { background: var(--purple); }
+  .badge.teal { background: var(--teal-dim); border-color: var(--teal); color: var(--teal-light); }
+  .badge.teal .badge-dot { background: var(--teal); }
+  .badge.amber { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
+  .badge.amber .badge-dot { background: var(--amber); }
+
+  /* DIVIDER */
+  .section-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0;
+  }
+
+  /* LAYOUT */
+  .page { max-width: 1000px; margin: 0 auto; padding: 0 2rem; }
+
+  /* SECTION HEADER */
+  .section-header {
+    padding: 60px 0 32px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    padding-top: 6px;
+    min-width: 28px;
+  }
+  .section-header h2 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+  .section-header p {
+    font-size: 14px;
+    color: var(--text-muted);
+    max-width: 600px;
+  }
+
+  /* TWO COLUMN */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  @media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* EXPLAINER CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--text-dim); }
+  .card-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+  .card-tag.purple { background: var(--purple-dim); color: var(--purple-light); }
+  .card-tag.teal { background: var(--teal-dim); color: var(--teal-light); }
+  .card-tag.amber { background: var(--amber-dim); color: var(--amber); }
+  .card-tag.blue { background: var(--blue-dim); color: var(--blue); }
+  .card-tag.gray { background: #1a1f28; color: var(--gray); }
+  .card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+  .card p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.65;
+    margin-bottom: 12px;
+  }
+  .card p:last-child { margin-bottom: 0; }
+  .code-snippet {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    color: var(--teal-light);
+    margin-top: 10px;
+    line-height: 1.7;
+    word-break: break-all;
+  }
+  .code-snippet .key { color: var(--gray); }
+  .code-snippet .val { color: var(--amber); }
+  .code-snippet .comment { color: var(--text-dim); font-style: italic; }
+
+  /* HIGHLIGHT CARD — full width, important */
+  .highlight-card {
+    background: var(--surface2);
+    border: 1px solid var(--teal);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .highlight-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .highlight-icon.teal { background: var(--teal-dim); }
+  .highlight-icon.purple { background: var(--purple-dim); }
+  .highlight-icon.amber { background: var(--amber-dim); }
+  .highlight-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .highlight-card p { font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+
+  /* FLOW DIAGRAM */
+  .flow {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin: 32px 0;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .flow-step {
+    flex: 1;
+    min-width: 130px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 14px;
+    text-align: center;
+    position: relative;
+  }
+  .flow-step + .flow-step { margin-left: 0; }
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    color: var(--text-dim);
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .flow-step .step-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+  .flow-step h4 { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .flow-step p { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+  .flow-step.active { border-color: var(--teal); background: var(--teal-dim); }
+  .flow-step.active h4 { color: var(--teal-light); }
+
+  /* PRIVATE NETWORK BLOCK */
+  .private-net {
+    background: var(--teal-dim);
+    border: 1px solid var(--teal);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+  .private-net-icon {
+    width: 44px; height: 44px; flex-shrink: 0;
+    border: 1.5px solid var(--teal);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .private-net h3 { font-size: 15px; font-weight: 700; color: var(--teal-light); margin-bottom: 4px; }
+  .private-net p { font-size: 13px; color: #5dcaa5cc; line-height: 1.6; }
+  .private-net code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: rgba(29,158,117,0.15);
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: var(--teal-light);
+  }
+
+  /* ENV VARS TABLE */
+  .env-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 40px;
+    font-size: 13px;
+  }
+  .env-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    color: var(--text-dim);
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .env-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.55;
+  }
+  .env-table tr:last-child td { border-bottom: none; }
+  .env-table tr:hover td { background: var(--surface2); }
+  .env-var { font-family: var(--mono); font-size: 11px; color: var(--amber); }
+  .env-plain { color: var(--text); font-weight: 500; }
+  .env-desc { color: var(--text-muted); }
+  .importance {
+    display: inline-block;
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .importance.key { background: var(--teal-dim); color: var(--teal-light); border: 1px solid var(--teal); }
+  .importance.skip { background: #1a1f28; color: var(--text-dim); border: 1px solid var(--border); }
+
+  /* NODES SECTION */
+  .nodes-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 40px;
+  }
+  .nodes-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+  .nodes-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .node-pill {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    border: 1px solid;
+  }
+  .node-pill.purple { background: var(--purple-dim); border-color: var(--purple); color: var(--purple-light); }
+  .node-pill.teal { background: var(--teal-dim); border-color: var(--teal); color: var(--teal-light); }
+
+  /* SUMMARY STRIP */
+  .summary {
+    background: var(--surface2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 2rem;
+    margin: 40px 0 0;
+    text-align: center;
+  }
+  .summary h2 {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 16px;
+    letter-spacing: -0.02em;
+  }
+  .summary-points {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+  .summary-point {
+    max-width: 200px;
+    text-align: center;
+  }
+  .summary-point .icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    margin: 0 auto 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .summary-point h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .summary-point p { font-size: 12px; color: var(--text-muted); }
+
+  /* FOOTER */
+  footer {
+    padding: 28px 2rem;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    border-top: 1px solid var(--border);
+  }
+
+  /* FADE IN */
+  .card, .highlight-card, .flow-step, .nodes-card, .env-table tr {
+    animation: fadeup 0.4s ease both;
+  }
+  @keyframes fadeup {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-dot"></div>
+    ensemble.yaml
+  </div>
+  <ul class="nav-links">
+    <li><a href="#openclaw">OpenClaw</a></li>
+    <li><a href="#ollama">Ollama</a></li>
+    <li><a href="#network">Network</a></li>
+    <li><a href="#nodes">Nodes</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">
+    <span>▸</span> NuNet Ensemble · version V1
+  </div>
+  <h1>The YAML file that<br/><span>runs private AI</span></h1>
+  <p class="hero-sub">
+    One file. Two containers. No cloud. This is how OpenClaw, Ollama, and Qwen are deployed together on NuNet's decentralised compute network — and what every line actually means.
+  </p>
+  <div class="stack-badges">
+    <div class="badge purple"><div class="badge-dot"></div>OpenClaw · agent framework</div>
+    <div class="badge teal"><div class="badge-dot"></div>Ollama · inference engine</div>
+    <div class="badge amber"><div class="badge-dot"></div>Qwen 3.5:2b · the model</div>
+  </div>
+</div>
+
+<hr class="section-divider"/>
+
+<!-- HOW IT FLOWS -->
+<div class="page">
+  <div class="section-header">
+    <div class="section-num">00</div>
+    <div>
+      <h2>How the whole thing fits together</h2>
+      <p>Browser → DDNS proxy → NuNet node → two containers talking privately → your chat response.</p>
+    </div>
+  </div>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="step-num">01</div>
+      <h4>Browser</h4>
+      <p>Opens the DDNS URL, enters the gateway token</p>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">02</div>
+      <h4>NuNet proxy</h4>
+      <p>Routes traffic into the node via ddns.nunet.network</p>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step active">
+      <div class="step-num">03</div>
+      <h4>OpenClaw</h4>
+      <p>Receives the message, handles agent logic</p>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step active">
+      <div class="step-num">04</div>
+      <h4>Ollama</h4>
+      <p>Runs Qwen 3.5:2b on the GPU, returns response</p>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">05</div>
+      <h4>Response</h4>
+      <p>Back to OpenClaw, back to your browser</p>
+    </div>
+  </div>
+
+  <div class="private-net">
+    <div class="private-net-icon">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <circle cx="11" cy="11" r="9" stroke="#1d9e75" stroke-width="1.5"/>
+        <circle cx="11" cy="11" r="4" stroke="#1d9e75" stroke-width="1.2"/>
+        <circle cx="11" cy="11" r="1.5" fill="#1d9e75"/>
+        <line x1="11" y1="2" x2="11" y2="7" stroke="#1d9e75" stroke-width="1.2"/>
+        <line x1="11" y1="15" x2="11" y2="20" stroke="#1d9e75" stroke-width="1.2"/>
+        <line x1="2" y1="11" x2="7" y2="11" stroke="#1d9e75" stroke-width="1.2"/>
+        <line x1="15" y1="11" x2="20" y2="11" stroke="#1d9e75" stroke-width="1.2"/>
+      </svg>
+    </div>
+    <div>
+      <h3>Steps 3 → 4 happen entirely on a private network</h3>
+      <p>OpenClaw talks to Ollama at <code>ollama.internal:11434</code> — an internal DNS name NuNet creates automatically for this deployment. That conversation never touches the public internet. Your prompts, your model, your data — none of it leaves the node.</p>
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider"/>
+
+<!-- OPENCLAW SECTION -->
+<div class="page" id="openclaw">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <div>
+      <h2>OpenClaw allocation</h2>
+      <p>The agent framework. Handles the chat UI, conversation logic, and task routing. Lightweight — no GPU needed.</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-tag purple">resources</div>
+      <h3>Deliberately lightweight</h3>
+      <p>OpenClaw only needs 1 CPU core, 2 GB of RAM, and 5 GB of disk. It's the brain, not the muscle — it routes requests and manages the conversation, but it doesn't do the heavy AI computation.</p>
+      <div class="code-snippet">
+        <span class="key">cpu.cores:</span> <span class="val">1</span><br/>
+        <span class="key">ram.size:</span> <span class="val">2</span> <span class="comment">GB</span><br/>
+        <span class="key">disk.size:</span> <span class="val">5</span> <span class="comment">GB</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-tag purple">image</div>
+      <h3>Built locally — not from Docker Hub</h3>
+      <p>The image is tagged <code style="font-family:var(--mono);font-size:11px;color:var(--amber)">openclaw:local</code> — it was built on your own machine, not pulled from a public registry. That's part of the private AI story from the ground up.</p>
+      <div class="code-snippet">
+        <span class="key">image:</span> <span class="val">openclaw:local</span><br/>
+        <span class="comment"># built locally, not from public registry</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="highlight-card">
+    <div class="highlight-icon purple">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M3 9h12M9 3l6 6-6 6" stroke="#7f77dd" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <h3>The startup config — this is the private AI switch</h3>
+      <p>On boot, OpenClaw writes a config file that tells it two critical things: use <strong style="color:var(--text)">Ollama</strong> as the AI provider (not Anthropic, not OpenAI), and use <strong style="color:var(--text)">Qwen 3.5:2b</strong> as the model. The Ollama address is <code style="font-family:var(--mono);font-size:11px;color:var(--amber)">ollama.internal:11434</code> — a private address that only exists inside this deployment. That single line is what makes this fully private.</p>
+      <div class="code-snippet" style="margin-top:14px">
+        <span class="key">OLLAMA_BASE_URL:</span> <span class="val">http://ollama.internal:11434</span><br/>
+        <span class="key">model.primary:</span> <span class="val">ollama/qwen3.5:2b</span><br/>
+        <span class="key">gateway.port:</span> <span class="val">18789</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider"/>
+
+<!-- ENV VARS SECTION -->
+<div class="page" id="network">
+  <div class="section-header">
+    <div class="section-num">02</div>
+    <div>
+      <h2>OpenClaw environment variables</h2>
+      <p>Six variables. This is the entire public networking setup. NuNet reads them and handles everything else automatically.</p>
+    </div>
+  </div>
+
+  <table class="env-table">
+    <thead>
+      <tr>
+        <th>Variable</th>
+        <th>Plain English</th>
+        <th>Present this?</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><div class="env-var">DMS_REQUIRE_PROXY=yes</div></td>
+        <td>
+          <div class="env-plain">Route all traffic via NuNet</div>
+          <div class="env-desc">Nothing connects directly to the machine — all requests go through NuNet's proxy system.</div>
+        </td>
+        <td><span class="importance skip">skip / brief</span></td>
+      </tr>
+      <tr>
+        <td><div class="env-var">DMS_PROXY_PORT=18789</div></td>
+        <td>
+          <div class="env-plain">The door number</div>
+          <div class="env-desc">OpenClaw listens on port 18789. This is where incoming requests arrive.</div>
+        </td>
+        <td><span class="importance skip">skip / brief</span></td>
+      </tr>
+      <tr>
+        <td><div class="env-var">DMS_DDNS_URL=true</div></td>
+        <td>
+          <div class="env-plain">Generate a public web address</div>
+          <div class="env-desc">Tells NuNet: yes, I want a URL. Turn on the address generator.</div>
+        </td>
+        <td><span class="importance skip">skip / brief</span></td>
+      </tr>
+      <tr>
+        <td><div class="env-var">DDNS_PROXY_WILDCARD=true</div></td>
+        <td>
+          <div class="env-plain">Flexible address — any subdomain works</div>
+          <div class="env-desc">The URL isn't locked to one exact address. Any subdomain on that domain will route correctly.</div>
+        </td>
+        <td><span class="importance skip">skip / brief</span></td>
+      </tr>
+      <tr>
+        <td><div class="env-var">DMS_DDNS_DOMAIN=<br/>ddns.nunet.network</div></td>
+        <td>
+          <div class="env-plain">Your public web address</div>
+          <div class="env-desc">The URL will appear as <code style="font-family:var(--mono);font-size:11px;color:var(--amber)">*.ddns.nunet.network</code>. No DNS configuration needed — NuNet generates and manages it automatically when you deploy.</div>
+        </td>
+        <td><span class="importance key">★ highlight this</span></td>
+      </tr>
+      <tr>
+        <td><div class="env-var">OPENCLAW_GATEWAY_TOKEN=<br/>"your_secure_password"</div></td>
+        <td>
+          <div class="env-plain">The front door password</div>
+          <div class="env-desc">Anyone who opens the DDNS URL in a browser must enter this token before they see anything. Without it, the door doesn't open.</div>
+        </td>
+        <td><span class="importance key">★ highlight this</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr class="section-divider"/>
+
+<!-- OLLAMA SECTION -->
+<div class="page" id="ollama">
+  <div class="section-header">
+    <div class="section-num">03</div>
+    <div>
+      <h2>Ollama allocation</h2>
+      <p>The inference engine. This is where the actual AI computation happens — it runs Qwen on the GPU and returns responses to OpenClaw.</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-tag teal">resources</div>
+      <h3>Gets the GPU — this is the engine room</h3>
+      <p>Unlike OpenClaw, Ollama needs real compute power. It gets 2 CPU cores, an NVIDIA GPU, 2 GB RAM, and 10 GB of disk for model storage. The GPU is a consumer-grade RTX 3060 — no data centre hardware needed.</p>
+      <div class="code-snippet">
+        <span class="key">cpu.cores:</span> <span class="val">2</span><br/>
+        <span class="key">gpus:</span> <span class="val">vendor: NVIDIA</span><br/>
+        <span class="key">ram.size:</span> <span class="val">2</span> <span class="comment">GB</span><br/>
+        <span class="key">disk.size:</span> <span class="val">10</span> <span class="comment">GB (model weights)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-tag teal">keep alive</div>
+      <h3>No cold starts, ever</h3>
+      <p>Setting <code style="font-family:var(--mono);font-size:11px;color:var(--amber)">OLLAMA_KEEP_ALIVE=-1</code> tells Ollama to keep Qwen loaded in GPU memory permanently. The model is always hot and ready — no warmup delay when you start a conversation.</p>
+      <div class="code-snippet">
+        <span class="key">OLLAMA_KEEP_ALIVE:</span> <span class="val">-1</span><br/>
+        <span class="comment"># model stays loaded forever</span><br/>
+        <span class="key">NVIDIA_VISIBLE_DEVICES:</span> <span class="val">all</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="highlight-card" style="border-color: var(--teal);">
+    <div class="highlight-icon teal">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <rect x="3" y="3" width="12" height="12" rx="3" stroke="#1d9e75" stroke-width="1.5"/>
+        <line x1="3" y1="9" x2="15" y2="9" stroke="#1d9e75" stroke-width="1.2"/>
+        <line x1="9" y1="3" x2="9" y2="15" stroke="#1d9e75" stroke-width="1.2"/>
+      </svg>
+    </div>
+    <div>
+      <h3>Persistent volume — model weights survive redeployment</h3>
+      <p>The volume mounts at <code style="font-family:var(--mono);font-size:11px;color:var(--amber)">/root/.ollama</code>. Qwen's weights live here. Every time you redeploy, the model is already there — you're not re-downloading gigabytes of weights each time. This is what makes the deployment fast after the first run.</p>
+      <div class="code-snippet" style="margin-top:14px">
+        <span class="key">volume.type:</span> <span class="val">local</span><br/>
+        <span class="key">src:</span> <span class="val">ollama</span><br/>
+        <span class="key">mount_destination:</span> <span class="val">/root/.ollama</span><br/>
+        <span class="comment"># model weights persist between deployments</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:40px;">
+    <div class="card-tag amber">model</div>
+    <h3>Qwen 3.5:2b — why this model</h3>
+    <p>Qwen is open source, multimodal (text and images), and comes in sizes from 2B to 70B+ parameters. The 2B version runs comfortably on a consumer GPU — no enterprise hardware needed. You can swap to a larger model from the OpenClaw UI without redeploying the ensemble.</p>
+    <div class="code-snippet">
+      <span class="key">model:</span> <span class="val">ollama/qwen3.5:2b</span><br/>
+      <span class="comment"># open source · multimodal · consumer GPU</span>
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider"/>
+
+<!-- NODES SECTION -->
+<div class="page" id="nodes">
+  <div class="section-header">
+    <div class="section-num">04</div>
+    <div>
+      <h2>Nodes block</h2>
+      <p>This is what creates the private network. Both containers are pinned to the same node — NuNet connects them internally.</p>
+    </div>
+  </div>
+
+  <div class="nodes-card">
+    <h3>Both services on node1</h3>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;line-height:1.65">
+      When multiple services are assigned to the same node, NuNet automatically creates a private network between them. That's how <code style="font-family:var(--mono);font-size:11px;color:var(--amber)">ollama.internal</code> resolves — it's not a real domain, it's a DNS name NuNet creates inside the deployment. OpenClaw calls it like any API, but the traffic never leaves the node.
+    </p>
+    <div class="nodes-row" style="margin-bottom:20px;">
+      <div class="node-pill purple">openclaw</div>
+      <div class="node-pill teal">ollama</div>
+    </div>
+    <div class="code-snippet">
+      <span class="key">nodes:</span><br/>
+      &nbsp;&nbsp;<span class="key">node1:</span><br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">allocations:</span> <span class="val">[openclaw, ollama]</span><br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">ports.public:</span> <span class="val">11434</span> <span class="comment">→ ollama</span><br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">peer:</span> <span class="val">12D3KooWRKiz...</span>
+    </div>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div class="summary">
+  <div style="max-width:700px;margin:0 auto;">
+    <h2>What this ensemble actually does</h2>
+    <p style="font-size:14px;color:var(--text-muted);max-width:560px;margin:0 auto;">
+      Six environment variables. Two containers. One node. No cloud. Your AI agent runs on your hardware, talks to your model, and your data never leaves your infrastructure.
+    </p>
+    <div class="summary-points">
+      <div class="summary-point">
+        <div class="icon" style="background:var(--purple-dim);">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <rect x="3" y="3" width="14" height="14" rx="4" stroke="#7f77dd" stroke-width="1.5"/>
+            <path d="M7 10h6M10 7v6" stroke="#7f77dd" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4>OpenClaw</h4>
+        <p>Agent framework. Handles conversation. No GPU. Built locally.</p>
+      </div>
+      <div class="summary-point">
+        <div class="icon" style="background:var(--teal-dim);">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <circle cx="10" cy="10" r="7" stroke="#1d9e75" stroke-width="1.5"/>
+            <circle cx="10" cy="10" r="3" stroke="#1d9e75" stroke-width="1.2"/>
+            <circle cx="10" cy="10" r="1" fill="#1d9e75"/>
+          </svg>
+        </div>
+        <h4>Private network</h4>
+        <p>ollama.internal — inference stays inside the node.</p>
+      </div>
+      <div class="summary-point">
+        <div class="icon" style="background:var(--teal-dim);">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <rect x="2" y="5" width="16" height="11" rx="3" stroke="#1d9e75" stroke-width="1.5"/>
+            <path d="M6 9h8M6 12h5" stroke="#1d9e75" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4>Ollama + Qwen</h4>
+        <p>GPU inference. Model weights persist. No cold starts.</p>
+      </div>
+      <div class="summary-point">
+        <div class="icon" style="background:var(--blue-dim);">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M10 3l7 4v6l-7 4-7-4V7l7-4z" stroke="#378add" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="10" cy="10" r="2" stroke="#378add" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <h4>DDNS + Token</h4>
+        <p>One URL, auto-generated. Password-protected front door.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  ZeroArc · NuNet × OpenClaw × Qwen · ensemble.yaml walkthrough
+</footer>
+
+</body>
+</html>
